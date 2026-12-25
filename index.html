@@ -199,6 +199,45 @@ document.getElementById("enable-notification")
                 });
         }
 
+const subscriptionText =
+    JSON.stringify(subscription.toJSON());
+
+let copyButton = document.getElementById(
+    "copy-subscription"
+);
+
+if (!copyButton) {
+    copyButton = document.createElement("button");
+    copyButton.id = "copy-subscription";
+    copyButton.textContent = "通知先情報をコピー";
+
+    copyButton.style.cssText = `
+        width: 100%;
+        padding: 14px;
+        margin-top: 12px;
+        background: #83b4ef;
+        color: #111113;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: bold;
+    `;
+
+    status.after(copyButton);
+}
+
+copyButton.onclick = async () => {
+    try {
+        await navigator.clipboard.writeText(
+            subscriptionText
+        );
+        copyButton.textContent = "コピーしました！";
+    } catch (error) {
+        status.textContent =
+            "コピー失敗：" + error.message;
+    }
+};
+
         status.textContent = "通知登録に成功しました！";
         status.style.color = "#90c9a1";
 

@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "routine-v3";
+const CACHE_NAME = "routine-v4";
 
 const FILES = [
     "./",
