@@ -3,250 +3,173 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-    <title>Routine</title>
+    <meta name="vieOwport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#111216">
+
+    <title>Routine.</title>
+
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./icon.png">
-    <meta name="theme-color" content="#111113">
-    
-    <style>
-        body {
-            background: #111113;
-            color: white;
-            font-family: sans-serif;
-            padding: 24px;
-        }
+    <link rel="stylesheet" href="./style.css">
 
-        h1 {
-            font-size: 32px;
-        }
-
-        h2 {
-            font-size: 18px;
-            margin-top: 32px;
-        }
-
-        .task {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            background: #222226;
-            padding: 16px;
-            margin-bottom: 12px;
-            border-radius: 16px;
-        }
-
-        .icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            font-size: 24px;
-        }
-
-        .red { background: #eb8580; }
-        .blue { background: #83b4ef; }
-        .green { background: #90c9a1; }
-        .purple { background: #c1a5ef; }
-
-        .detail {
-            color: #aaaaaa;
-            font-size: 13px;
-            margin-top: 5px;
-        }
-    </style>
+    <script src="./app.js" defer></script>
 </head>
 
 <body>
 
-    <h1>Routine.</h1>
-    <p>毎日の生活を、もっと快適に。</p>
-
-    <h2>期限超過</h2>
-
-    <div class="task">
-        <div class="icon red">🧺</div>
+    <!-- ヘッダー -->
+    <header class="app-header">
         <div>
-            洗濯槽洗い
-            <div class="detail">3日超過</div>
+            <h1>Routine.</h1>
+            <p id="current-date"></p>
         </div>
-    </div>
 
-    <h2>今日やること</h2>
+        <button id="settings-button"
+                class="icon-button"
+                aria-label="設定">⚙</button>
+    </header>
 
-    <div class="task">
-        <div class="icon blue">🚽</div>
-        <div>
-            トイレ掃除
-            <div class="detail">毎週土曜日</div>
-        </div>
-    </div>
+    <main>
 
-    <div class="task">
-        <div class="icon green">🍱</div>
-        <div>
-            冷凍弁当作り
-            <div class="detail">毎週土曜日</div>
-        </div>
-    </div>
+        <!-- ダッシュボード -->
+        <section class="dashboard">
 
-    <h2>7日以内の予定</h2>
+            <div class="summary-card overdue">
+                <span id="overdue-count">0</span>
+                <p>期限超過</p>
+            </div>
 
-    <div class="task">
-        <div class="icon purple">🪥</div>
-        <div>
-            歯ブラシ交換
-            <div class="detail">あと3日</div>
-        </div>
-    </div>
+            <div class="summary-card today">
+                <span id="today-count">0</span>
+                <p>今日の予定</p>
+            </div>
 
-  <script>
-    if ("serviceWorker" in navigator) {
-        navigator.serviceWorker
-            .register("./sw.js")
-            .then(() => {
-                console.log("Service Worker 登録成功");
-            })
-            .catch(error => {
-                console.error("登録失敗:", error);
-            });
-    }
-</script>  
+            <div class="summary-card completed">
+                <span id="completed-count">0</span>
+                <p>今日の完了</p>
+            </div>
 
-<!-- 通知機能のテスト -->
-<div style="margin: 24px 0;">
-    <button id="enable-notification"
-        style="
-            width: 100%;
-            padding: 16px;
-            background: #90c9a1;
-            color: #111113;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: bold;
-        ">
-        通知を有効にする
-    </button>
+        </section>
 
-    <p id="notification-status"
-       style="font-size: 14px;"></p>
-</div>
+        <!-- 期限超過 -->
+        <section class="task-section">
+            <h2 class="overdue-heading">期限超過</h2>
+            <div id="overdue-list" class="task-list"></div>
+        </section>
 
-<script>
-const notificationServer =
-    "https://routine-notification.ykk0930i.workers.dev";
+        <!-- 今日の予定 -->
+        <section class="task-section">
+            <h2>今日の予定</h2>
+            <div id="today-list" class="task-list"></div>
+        </section>
 
-function decodePublicKey(key) {
-    const padding =
-        "=".repeat((4 - key.length % 4) % 4);
+        <!-- 今後の予定 -->
+        <section class="task-section">
+            <h2>今後7日間の予定</h2>
+            <div id="upcoming-list" class="task-list"></div>
+        </section>
 
-    const base64 = (key + padding)
-        .replace(/-/g, "+")
-        .replace(/_/g, "/");
+        <!-- 全タスク -->
+        <section class="task-section">
+            <h2>すべてのタスク</h2>
+            <div id="all-task-list" class="task-list"></div>
+        </section>
 
-    return Uint8Array.from(
-        atob(base64),
-        c => c.charCodeAt(0)
-    );
-}
+    </main>
 
-document.getElementById("enable-notification")
-    .addEventListener("click", async () => {
+    <!-- タスク追加ボタン -->
+    <button id="add-task-button"
+            class="floating-button"
+            aria-label="タスクを追加">＋</button>
 
-    const status = document.getElementById(
-        "notification-status"
-    );
+    <!-- タスク登録・編集画面 -->
+    <dialog id="task-dialog">
 
-    try {
-        if (!("serviceWorker" in navigator) ||
-            !("PushManager" in window) ||
-            !("Notification" in window)) {
-            throw new Error("通知に対応していません");
+        <form id="task-form">
+
+            <h2 id="dialog-title">タスクを追加</h2>
+
+            <input type="hidden" id="task-id">
+
+            <label for="task-name">タスク名</label>
+            <input type="text"
+                   id="task-name"
+                   placeholder="例：お風呂掃除"
+                   maxlength="100"
+                   required>
+
+            <label for="task-icon">アイコン</label>
+            <select id="task-icon">
+                <option value="⭐">⭐ その他</option>
+                <option value="🧹">🧹 掃除</option>
+                <option value="🛁">🛁 お風呂</option>
+                <option value="🧺">🧺 洗濯</option>
+                <option value="💪">💪 筋トレ</option>
+                <option value="🐶">🐶 犬</option>
+                <option value="🐱">🐱 猫</option>
+                <option value="💊">💊 健康</option>
+                <option value="💰">💰 お金</option>
+                <option value="📚">📚 勉強</option>
+                <option value="💻">💻 仕事</option>
+                <option value="🌱">🌱 植物</option>
+                <option value="🚗">🚗 車</option>
+            </select>
+
+            <label for="task-color">カラー</label>
+            <input type="color"
+                   id="task-color"
+                   value="#80c9a0">
+
+            <label for="task-date">次回予定日</label>
+            <input type="date"
+                   id="task-date"
+                   required>
+
+            <label for="task-memo">メモ・作業手順</label>
+            <textarea id="task-memo"
+                      rows="4"
+                      placeholder="作業内容や注意事項など"></textarea>
+
+            <div class="dialog-actions">
+
+                <button type="button"
+                        id="cancel-task-button">
+                    キャンセル
+                </button>
+
+                <button type="submit"
+                        id="save-task-button">
+                    保存
+                </button>
+
+            </div>
+
+            <button type="button"
+                    id="delete-task-button"
+                    class="danger-button"
+                    hidden>
+                タスクを削除
+            </button>
+
+        </form>
+
+    </dialog>
+
+    <!-- メッセージ表示 -->
+    <div id="toast"
+         role="status"
+         aria-live="polite"
+         hidden></div>
+
+    <!-- Service Worker登録 -->
+    <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker
+                .register("./sw.js")
+                .catch(console.error);
         }
-
-        const permission =
-            await Notification.requestPermission();
-
-        if (permission !== "granted") {
-            throw new Error("通知が許可されていません");
-        }
-
-        const registration =
-            await navigator.serviceWorker.ready;
-
-        const response = await fetch(
-            notificationServer + "/public-key"
-        );
-
-        if (!response.ok) {
-            throw new Error("公開鍵の取得に失敗しました");
-        }
-
-        const data = await response.json();
-
-        let subscription =
-            await registration.pushManager.getSubscription();
-
-        if (!subscription) {
-            subscription =
-                await registration.pushManager.subscribe({
-                    userVisibleOnly: true,
-                    applicationServerKey:
-                        decodePublicKey(data.publicKey)
-                });
-        }
-
-const subscriptionText =
-    JSON.stringify(subscription.toJSON());
-
-let copyButton = document.getElementById(
-    "copy-subscription"
-);
-
-if (!copyButton) {
-    copyButton = document.createElement("button");
-    copyButton.id = "copy-subscription";
-    copyButton.textContent = "通知先情報をコピー";
-
-    copyButton.style.cssText = `
-        width: 100%;
-        padding: 14px;
-        margin-top: 12px;
-        background: #83b4ef;
-        color: #111113;
-        border: none;
-        border-radius: 12px;
-        font-size: 16px;
-        font-weight: bold;
-    `;
-
-    status.after(copyButton);
-}
-
-copyButton.onclick = async () => {
-    try {
-        await navigator.clipboard.writeText(
-            subscriptionText
-        );
-        copyButton.textContent = "コピーしました！";
-    } catch (error) {
-        status.textContent =
-            "コピー失敗：" + error.message;
-    }
-};
-
-        status.textContent = "通知登録に成功しました！";
-        status.style.color = "#90c9a1";
-
-    } catch (error) {
-        status.textContent = "エラー：" + error.message;
-        status.style.color = "#ff8585";
-    }
-});
-</script>
+    </script>
 
 </body>
 </html>
