@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Routine</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icon.png">
+    <meta name="theme-color" content="#111113">
+    
+    <style>
+        body {
+            background: #111113;
+            color: white;
+            font-family: sans-serif;
+            padding: 24px;
+        }
+
+        h1 {
+            font-size: 32px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-top: 32px;
+        }
+
+        .task {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #222226;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 16px;
+        }
+
+        .icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 24px;
+        }
+
+        .red { background: #eb8580; }
+        .blue { background: #83b4ef; }
+        .green { background: #90c9a1; }
+        .purple { background: #c1a5ef; }
+
+        .detail {
+            color: #aaaaaa;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Routine.</h1>
+    <p>毎日の生活を、もっと快適に。</p>
+
+    <h2>期限超過</h2>
+
+    <div class="task">
+        <div class="icon red">🧺</div>
+        <div>
+            洗濯槽洗い
+            <div class="detail">3日超過</div>
+        </div>
+    </div>
+
+    <h2>今日やること</h2>
+
+    <div class="task">
+        <div class="icon blue">🚽</div>
+        <div>
+            トイレ掃除
+            <div class="detail">毎週土曜日</div>
+        </div>
+    </div>
+
+    <div class="task">
+        <div class="icon green">🍱</div>
+        <div>
+            冷凍弁当作り
+            <div class="detail">毎週土曜日</div>
+        </div>
+    </div>
+
+    <h2>7日以内の予定</h2>
+
+    <div class="task">
+        <div class="icon purple">🪥</div>
+        <div>
+            歯ブラシ交換
+            <div class="detail">あと3日</div>
+        </div>
+    </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+            .register("./sw.js")
+            .then(() => {
+                console.log("Service Worker 登録成功");
+            })
+            .catch(error => {
+                console.error("登録失敗:", error);
+            });
+    }
+</script>  
+</body>
+</html>
