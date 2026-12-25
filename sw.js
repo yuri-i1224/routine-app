@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "routine-v2";
+const CACHE_NAME = "routine-v3";
 
 const FILES = [
     "./",
@@ -55,5 +55,38 @@ self.addEventListener("fetch", event => {
                 throw error;
             }
         })
+    );
+});
+
+// プッシュ通知を受信する
+self.addEventListener("push", event => {
+    let data = {};
+
+    if (event.data) {
+        try {
+            data = event.data.json();
+        } catch {
+            data = { body: event.data.text() };
+        }
+    }
+
+    event.waitUntil(
+        self.registration.showNotification(
+            data.title || "Routine",
+            {
+                body: data.body || "ルーティンを確認しましょう。",
+                icon: "./icon.png",
+                badge: "./icon.png"
+            }
+        )
+    );
+});
+
+// 通知をタップしたときにアプリを開く
+self.addEventListener("notificationclick", event => {
+    event.notification.close();
+
+    event.waitUntil(
+        clients.openWindow(self.registration.scope)
     );
 });
