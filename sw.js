@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "routine-v4";
+const CACHE_NAME = "routine-v5";
 
 const FILES = [
     "./",
@@ -31,32 +31,41 @@ self.addEventListener("activate", event => {
     );
 });
 
-self.addEventListener("fetch", event => {
-    if (event.request.method !== "GET") return;
 
-    if (new URL(event.request.url).origin !== self.location.origin) return;
+self.addEventListener("fetch", event => {
+    const request = event.request;
+
+    if (request.method !== "GET") return;
+
+    if (new URL(request.url).origin !== self.location.origin) {
+        return;
+    }
 
     event.respondWith(
-        caches.open(CACHE_NAME).then(async cache => {
-            const response = await cache.match(
-                event.request,
-                { ignoreSearch: true }
-            );
-
-            if (response) return response;
-
-            try {
-                return await fetch(event.request);
-            } catch (error) {
-                if (event.request.mode === "navigate") {
-                    const fallback = await cache.match("./index.html");
-                    if (fallback) return fallback;
+        fetch(request)
+            .then(async response => {
+                if (response.ok) {
+                    const cache = await caches.open(CACHE_NAME);
+                    await cache.put(request, response.clone());
                 }
-                throw error;
-            }
-        })
+                return response;
+            })
+            .catch(async () => {
+                const cached = await caches.match(request, {
+                    ignoreSearch: true
+                });
+
+                if (cached) return cached;
+
+                if (request.mode === "navigate") {
+                    return caches.match("./index.html");
+                }
+
+                return Response.error();
+            })
     );
 });
+
 
 // プッシュ通知を受信する
 self.addEventListener("push", event => {
